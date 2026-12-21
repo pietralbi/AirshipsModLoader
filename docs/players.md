@@ -20,7 +20,7 @@ Only install **trusted Java mods**. They have your Windows permissions. Do not s
 
 Choose **Install Mod…** and select a JAR or ZIP. Check the name and version before confirming. For a ZIP with several mods, select one at a time. AML imports only the selected JAR. The importer allows up to 64 MiB per JAR, 128 MiB total, 64 JAR candidates and 10,000 ZIP entries. A normal Workshop mod, an installer or a resource-only ZIP won't work here.
 
-Check a row or press Space to toggle it. Drag numbered rows to set load order. Dependencies load first. **Reset Order** removes the custom order. **Refresh** scans local files. Hover for details. Changes apply when you next start the game.
+Check a row or press Space to toggle it. Drag numbered rows to set load order. Dependencies load first. **Reset Order** deletes the saved custom order (`load-order.txt`). AML recalculates the order from the current mods, choosing the lowest mod ID among those whose dependencies are ready. It cannot restore the order from when you opened the manager. Your checkboxes stay unchanged. **Refresh** scans local files. Hover for details. Changes apply when you next start the game.
 
 **Last launch** shows initialization results from the last recorded AML start. **Logs** opens the diagnostic files. Two mods targeting the same class may work together, but a later transformation can fail if it expects the original bytes. If you're investigating a problem, test each mod alone before trying them together.
 

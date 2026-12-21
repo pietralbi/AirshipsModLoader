@@ -282,7 +282,7 @@ public final class Manager extends JPanel {
         arrow(arrows,"Down","Move down one row",true,false);
         arrow(arrows,"Bottom","Move to bottom",true,true);
         tools.add(arrows);
-        button(tools,"Auto","Reset Order","Restore automatic order by dependencies and mod ID.");
+        button(tools,"Auto","Reset Order","Clear the saved order. Dependencies load first, then ready mods are sorted by ID.");
         tools.add(Box.createHorizontalStrut(8));
         button(tools,"EnableAll","Enable all","Check every installed mod. Dependency and compatibility checks still apply.");
         button(tools,"DisableAll","Disable all","Uncheck every mod. AML stays attached and keeps your settings and load order.");
