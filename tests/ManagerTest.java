@@ -35,6 +35,13 @@ public class ManagerTest {
 
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(()->{
+            java.util.List<Image> icons=Manager.applicationIcons();
+            int[] sizes={16,20,24,32,40,48,64,128,256};
+            if (icons.size()!=sizes.length) throw new AssertionError("Missing manager icon");
+            for (int i=0;i<sizes.length;i++) {
+                if (icons.get(i).getWidth(null)!=sizes[i] || icons.get(i).getHeight(null)!=sizes[i])
+                    throw new AssertionError("Wrong manager icon size");
+            }
             Manager m=new Manager(args[0],args[1]);
             if (m.mods.getColumnCount()!=5 || !"Load Order".equals(m.mods.getColumnName(0))
                 || !"Status".equals(m.mods.getColumnName(4))) throw new AssertionError("Unexpected columns");

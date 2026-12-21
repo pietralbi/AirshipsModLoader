@@ -1,3 +1,5 @@
+<img align="left" src="docs/images/icons/aml-64.png" width="64" height="64" alt="AML shield">
+
 # Airships Mod Loader
 
 Install and manage Java mods for **Airships: Conquer the Skies**. Set up AML once, then use **Play** in Steam. You can close the manager before playing.
@@ -107,3 +109,5 @@ Compile against `aml-api.jar`. AML supplies the API at runtime, discovers your e
 | [Design decisions](docs/design.md) · [Test record](docs/testing.md) | Launcher investigation, compatibility limits and what has been verified |
 
 [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+
+The [manager icon](docs/images/icons/AML.ico) adapts the Airships crest with AML lettering and colors. Original game artwork belongs to its respective owners and is excluded from the MIT software license. This is an unofficial community project.

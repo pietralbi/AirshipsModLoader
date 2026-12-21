@@ -5,7 +5,7 @@ import aml.ModImport;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.*;
 import javax.swing.table.*;
-import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 import java.awt.event.MouseEvent;
 import java.awt.*;
 import java.io.*;
@@ -627,6 +627,21 @@ public final class Manager extends JPanel {
         } catch (Exception ex) { feedback(ex.toString()); }
     }
 
+    static java.util.List<Image> applicationIcons() {
+        ArrayList<Image> icons=new ArrayList<>();
+        for (int size:new int[]{16,20,24,32,40,48,64,128,256}) {
+            String path="/icons/aml-"+size+".png";
+            try (InputStream input=Manager.class.getResourceAsStream(path)) {
+                if (input==null) continue;
+                Image image=ImageIO.read(input);
+                if (image!=null) icons.add(image);
+            } catch (IOException ignored) {
+                // A missing icon must never block recovery from a broken mod.
+            }
+        }
+        return icons;
+    }
+
     public static void main(String[] args) throws Exception {
         File self=new File(Manager.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         if (self.getName().matches("aml-[0-9a-f-]{36}[.]jar")) self.deleteOnExit();
@@ -636,7 +651,7 @@ public final class Manager extends JPanel {
             ToolTipManager.sharedInstance().setInitialDelay(300);
             JFrame frame=new JFrame("Airships Mod Loader");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setIconImage(new BufferedImage(32,32,BufferedImage.TYPE_INT_ARGB));
+            frame.setIconImages(applicationIcons());
             Manager manager=new Manager(args[0],args[1]);
             frame.setContentPane(manager);
             frame.pack();

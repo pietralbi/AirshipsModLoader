@@ -34,8 +34,9 @@ def build():
     compile_jar(OUT/'aml-loader.jar',(ROOT/'src').rglob('*.java'),
                 {'META-INF/MANIFEST.MF':b'Manifest-Version: 1.0\r\nPremain-Class: aml.Loader\r\nImplementation-Version: 0.1.3\r\n\r\n'})
     example(api,OUT/'hello.jar')
+    icons={'icons/'+p.name:p.read_bytes() for p in (ROOT/'docs/images/icons').glob('aml-*.png')}
     compile_jar(OUT/'aml-manager.jar',[ROOT/'installer/Manager.java', ROOT/'installer/ModImport.java', ROOT/'src/aml/Mod.java', ROOT/'src/aml/LoadOrder.java', ROOT/'src/aml/Plan.java'],
-                {'META-INF/MANIFEST.MF':b'Manifest-Version: 1.0\r\nMain-Class: Manager\r\n\r\n'})
+                {**icons, 'META-INF/MANIFEST.MF':b'Manifest-Version: 1.0\r\nMain-Class: Manager\r\n\r\n'})
     files={p.name:p.read_bytes().replace(b'\r\n',b'\n') for p in (ROOT/'installer').iterdir() if p.suffix in ('.ps1','.cmd')}
     files['GameManager.txt']=files.pop('GameManager.cmd')
     files.update({p.name:p.read_bytes() for p in OUT.glob('aml-*.jar*') if not p.name.startswith('aml-api')})
@@ -43,9 +44,9 @@ def build():
               'examples/Hello.java','examples/aml.properties'):
         files[f]=(ROOT/f).read_bytes().replace(b'\r\n',b'\n')
     for p in (ROOT/'docs').rglob('*'):
-        if p.suffix in ('.md','.png'):
+        if p.suffix in ('.md','.png','.ico'):
             data=p.read_bytes()
-            files[p.relative_to(ROOT).as_posix()]=data if p.suffix=='.png' else data.replace(b'\r\n',b'\n')
+            files[p.relative_to(ROOT).as_posix()]=data if p.suffix!='.md' else data.replace(b'\r\n',b'\n')
     archive(OUT/f'AML-{VERSION}-windows.zip',files)
 
 if __name__=='__main__':
