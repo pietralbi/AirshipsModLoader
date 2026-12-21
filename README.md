@@ -1,0 +1,109 @@
+# Airships Mod Loader
+
+Install and manage Java mods for **Airships: Conquer the Skies**. Set up AML once, then use **Play** in Steam. You can close the manager before playing.
+
+**Already installed?** In Steam, open Airships → **Manage → Browse local files**. Double-click **`AML.cmd`** beside `Airships.exe` to manage mods.
+
+[First installation](#first-installation) · [Manage mods](#manage-mods) · [Recovery](#game-recovery) · [Create a mod](#create-a-mod) · [API and packaging](docs/developers.md)
+
+![AML configured with Module Grid checked, first in the load order and marked Ready](docs/images/manager.png)
+
+*The manager with one example mod installed. Standalone AML starts with an empty list.*
+
+## First installation
+
+AML 0.1.3 is an experimental Windows build for Airships 1.2.15.3 on Steam. It uses the game's bundled Java 8. Players don't need a JDK or Python.
+
+1. Close Airships. Extract the **entire** `AML-0.1.3-windows.zip` into a writable folder. If your mod includes AML, extract that mod's Windows package instead.
+2. Open **`AML.cmd`** in the extracted folder. Choose **Install / Update** in the Loader row. This is the button to use even when **Install Mod** is greyed out.
+3. Look for **AML configured**. A bundled mod should now appear in the list. For standalone AML, add a mod below.
+4. Launch Airships from Steam. To confirm what actually loaded, reopen the manager and choose **Tools → Last launch**.
+
+![First-run installer with Loader absent and Install / Update highlighted in the Loader row](docs/images/installer.png)
+
+**Can't find the ZIP?** A source checkout contains the code. [Build the Windows package](CONTRIBUTING.md) to create it under `out/`.
+
+> **Only install Java mods you trust.** They can read and change files with your Windows account's permissions. Everyone using the same game folder shares its Java mods. Keep regular Workshop data mods in the game's own mod system.
+
+## Manage mods
+
+Close the game before making changes. The manager works even when a mod prevents the game from starting.
+
+| I want to… | In the manager |
+| --- | --- |
+| Add a mod | Choose **Install Mod…**, select an AML JAR or ZIP, and confirm the mod name and version. If several mods are offered, pick one and repeat as needed. |
+| Update a mod | Select the new package with **Install Mod…**. AML matches the mod ID, asks before replacing it and preserves disabled state. |
+| Turn a mod on or off | Click its checkbox or select its row and press **Space**. Settings are retained. |
+| Change load order | Drag a numbered row or use the four arrow buttons to move it to the top, up one, down one or to the bottom. **Reset Order** restores automatic ordering. |
+| Remove one mod | Select it, click **Remove mod** and confirm. Its settings and the loader stay in place. |
+| Update AML | Extract the new release and run **Install / Update** from that package. Keep the existing `AML` folder. |
+
+### Read the list
+
+**Load Order** shows the planned sequence for the next launch. Numbered mods load from top to bottom. Dependencies go first. If a move would break that order, the manager explains which mod needs to load first. A dash means the mod isn't scheduled to load.
+
+![Example list with numbered mods, a shared target warning and blocked mods without numbers](docs/images/load-order.png)
+
+*Illustrative list with simulated mods. The warnings demonstrate how to spot a problem.*
+
+| Status | What to do |
+| --- | --- |
+| Ready | Metadata checks passed. Check **Last launch** after playing to confirm initialization. |
+| Disabled | Check the box to enable the mod. If disabled in configuration, check `AML/aml.properties` too. |
+| Missing or blocked | Install or enable the listed dependency. Check its own status if it's already installed. |
+| Declared conflict | Disable one of the named mods. Changing order won't fix a declared conflict. |
+| Last overlap | Two mods registered hooks for the same class. Hover for details. An overlap alone doesn't prove a problem. |
+| Game mismatch or unsupported API | Use a compatible mod version. Check the game version and the mod's required AML API. |
+| Duplicate ID or dependency cycle | Keep one copy of each mod. Report circular requirements to the authors. |
+
+Hover over a row for its description and status details. **Last launch** records successful initialization order and failures. A mod can pass the preview and still fail at startup.
+
+## Game recovery
+
+1. Open `AML.cmd` beside `Airships.exe`. Choose **Safe mode** and retry from Steam. This skips all Java mods.
+2. If the game starts, close it, disable the suspected mod, then choose **Exit safe mode** and try again. Check **Last launch** and **Logs** for errors.
+3. If safe mode doesn't help, choose **Disable AML** to detach the loader. This also works when the loader JAR is missing. **Enable AML** reconnects it after repair.
+
+To remove the loader, use **Uninstall AML** before deleting files or moving the game. Mods, settings, backups and logs are retained. If Steam verification removes AML's launch entry, rerun **Install / Update** from the extracted package.
+
+[Player reference](docs/players.md) covers custom Steam libraries, command-line controls, settings, backups and manual recovery.
+
+---
+
+## Create a mod
+
+**Loader release 0.1.3 · Public API 0.1 · Java 8 bytecode**
+
+Start with [Hello.java](examples/Hello.java) and its [descriptor](examples/aml.properties). This example writes a greeting to the AML log without changing gameplay.
+
+```java
+package example;
+
+import aml.api.*;
+
+public final class Hello implements AirshipsMod {
+    public void initialize(ModContext context) {
+        context.logger().info("Hello from AML on " + context.gameVersion());
+    }
+}
+```
+
+An AML mod is a JAR with a root descriptor and compiled classes in their Java package paths.
+
+```text
+hello.jar
+├── aml.properties
+└── example/
+    └── Hello.class
+```
+
+Compile against `aml-api.jar`. AML supplies the API at runtime, discovers your entrypoint and handles injection. Your mod owns its compatibility checks, settings and transformations.
+
+| Guide | Contents |
+| --- | --- |
+| [Developer guide](docs/developers.md) | Build and test the example, descriptor schema, API contracts, transformation hooks, dependencies and distribution |
+| [Files and directories](docs/files.md) | Game installation, per-mod configuration, repository map and build artifacts |
+| [Contributing](CONTRIBUTING.md) | Offline builds, tests, release checks and compatibility policy |
+| [Design decisions](docs/design.md) · [Test record](docs/testing.md) | Launcher investigation, compatibility limits and what has been verified |
+
+[Changelog](CHANGELOG.md) · [MIT license](LICENSE)
