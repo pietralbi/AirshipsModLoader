@@ -33,6 +33,7 @@ public final class Manager extends JPanel {
                 diagnostics();
                 select(names.indexOf(filename));
                 selection();
+                updateBulkButtons();
                 feedback(label+(enabled?" enabled.":" disabled.")+" Changes apply on the next launch.");
             } catch (IOException ex) {
                 feedback("Could not change "+filename+". Close Airships and refresh. "+ex.getMessage());
@@ -142,7 +143,6 @@ public final class Manager extends JPanel {
         root=Paths.get(game,"AML");
         installedKit=root.toFile().equals(new File(System.getProperty("user.dir")));
         setBackground(new Color(244,247,249));
-        setMinimumSize(new Dimension(680,326));
         Font uiFont=new Font("Segoe UI",Font.PLAIN,13);
         JPanel header=new JPanel(new BorderLayout(14,0));
         header.setBackground(navy);
@@ -165,7 +165,6 @@ public final class Manager extends JPanel {
         JPanel toolbar=section("LOADER");
         button(toolbar,"Install","Install / Update","Install this package and enable AML for Steam launches.");
         button(toolbar,"Disable","Disable AML","Detach the loader without deleting files or settings.");
-        button(toolbar,"Safe","Safe mode","Skip all Java mods next launch. Keeps the loader installed.");
         button(toolbar,"Uninstall","Uninstall AML","Remove the loader and manager. Keep mod files, settings and logs.");
 
         JPanel library=new JPanel(new BorderLayout(0,4));
@@ -284,6 +283,9 @@ public final class Manager extends JPanel {
         arrow(arrows,"Bottom","Move to bottom",true,true);
         tools.add(arrows);
         button(tools,"Auto","Reset Order","Restore automatic order by dependencies and mod ID.");
+        tools.add(Box.createHorizontalStrut(8));
+        button(tools,"EnableAll","Enable all","Check every installed mod. Dependency and compatibility checks still apply.");
+        button(tools,"DisableAll","Disable all","Uncheck every mod. AML stays attached and keeps your settings and load order.");
         JPanel folders=section("TOOLS");
         button(folders,"Folder","Mods","Open the installed Java mods folder.");
         button(folders,"Config","Configuration","Open per-mod settings.");
@@ -291,6 +293,8 @@ public final class Manager extends JPanel {
         button(folders,"Logs","Logs","Inspect startup and compatibility diagnostics.");
         JPanel groups=new JPanel(new GridLayout(0,1,0,3));
         groups.setOpaque(false);
+        // FlowLayout wraps silently when the Windows font requires more space.
+        setMinimumSize(new Dimension(Math.max(680,tools.getPreferredSize().width+28),326));
         groups.add(tools);
         groups.add(toolbar);
         groups.add(folders);
@@ -311,7 +315,7 @@ public final class Manager extends JPanel {
         body.add(messages,BorderLayout.SOUTH);
         add(body);
         refresh();
-        setPreferredSize(new Dimension(800,326+ROW*Math.min(6,Math.max(0,rows.getRowCount()-2))));
+        setPreferredSize(new Dimension(Math.max(800,getMinimumSize().width),326+ROW*Math.min(6,Math.max(0,rows.getRowCount()-2))));
     }
 
     int activeCount() {
@@ -391,7 +395,7 @@ public final class Manager extends JPanel {
             String id=modIds.get(i);
             String detail=!on?"Disabled":plan==null?"Check unavailable":plan.detail(id,names.get(i));
             rows.setValueAt(on && plan!=null?plan.next(id):"-",i,4);
-            rows.setValueAt(detail,i,5);
+            rows.setValueAt(safe && on?"Paused by CLI":detail,i,5);
         }
         // Stable sort leaves blocked and disabled entries together below the load list.
         for (int i=1;i<names.size();i++) {
@@ -407,12 +411,47 @@ public final class Manager extends JPanel {
         }
     }
 
+    void updateBulkButtons() {
+        int checked=0;
+        for (int i=0;i<rows.getRowCount();i++)
+            if (Boolean.TRUE.equals(rows.getValueAt(i,0))) checked++;
+        buttons.get("EnableAll").setEnabled(checked<rows.getRowCount());
+        buttons.get("DisableAll").setEnabled(checked>0);
+    }
+
+    void setAll(boolean enable) {
+        Path dir=root.resolve("mods");
+        Map<Path,Path> changes=new LinkedHashMap<>();
+        Deque<Path> moved=new ArrayDeque<>();
+        try {
+            for (int i=0;i<names.size();i++) {
+                if (Boolean.TRUE.equals(rows.getValueAt(i,0))==enable) continue;
+                String name=names.get(i);
+                Path source=dir.resolve(name+(enable?".off":""));
+                Path target=dir.resolve(name+(enable?"":".off"));
+                if (!Files.isRegularFile(source,LinkOption.NOFOLLOW_LINKS) ||
+                        Files.exists(target,LinkOption.NOFOLLOW_LINKS))
+                    throw new IOException("Check the files for "+name+" in the Mods folder.");
+                changes.put(source,target);
+            }
+            for (Map.Entry<Path,Path> change:changes.entrySet()) {
+                Files.move(change.getKey(),change.getValue());
+                moved.push(change.getKey());
+            }
+            feedback((enable?"All mods checked. Compatibility checks still apply.":"All mods unchecked. AML stays installed.")+" Changes apply on the next launch.\n");
+        } catch (IOException failure) {
+            boolean restored=true;
+            for (Path original:moved) {
+                try { Files.move(changes.get(original),original); }
+                catch (IOException rollback) { restored=false; }
+            }
+            feedback((restored?"No changes made. ":"Some changes could not be undone. Check the list. ")+failure.getMessage()+"\n");
+        }
+        refresh();
+    }
+
     void updateControls() {
-        JButton mode=buttons.get("Safe");
-        mode.setText(safe?"Exit safe mode":"Safe mode");
-        mode.setActionCommand(safe?"Normal":"Safe");
-        mode.setToolTipText(safe?"Allow enabled mods on next launch.":"Skip all Java mods until you exit safe mode.");
-        mode.setEnabled(Files.exists(root));
+        updateBulkButtons();
         buttons.get("Import").setEnabled(Files.isRegularFile(root.resolve("aml-loader.jar")));
         buttons.get("Disable").setEnabled(attached);
         buttons.get("Uninstall").setEnabled(Files.exists(root.resolve("installation.txt")));
@@ -458,8 +497,9 @@ public final class Manager extends JPanel {
         attached=state.equals("AML configured");
         status.setForeground(attached && !safe?new Color(151,235,214):new Color(255,215,146));
         status.setText(state
-            +(Files.exists(root.resolve("safe-mode"))?"    Safe mode":"")
+            +(safe?"    Mods paused by CLI":"")
             +(new File("bundle.json").exists()?"    Mod bundle":""));
+        status.setToolTipText(safe?"Run AML.cmd -Action Normal in the game folder to resume mods.":"Launch configuration for "+game);
         File[] files=root.resolve("mods").toFile().listFiles(f->f.getName().matches(".*\\.jar(\\.off)?"));
         if (files==null) files=new File[0];
         Arrays.sort(files);
@@ -585,6 +625,8 @@ public final class Manager extends JPanel {
             feedback("");
             int index=mods.getSelectedRow();
             switch (action) {
+                case "EnableAll": setAll(true); return;
+                case "DisableAll": setAll(false); return;
                 case "History": history(); return;
                 case "Top": moveMod(index,0); return;
                 case "Up": moveMod(index,index-1); return;

@@ -24,9 +24,12 @@ Check a row or press Space to toggle it. Drag numbered rows to set load order. D
 
 **Last launch** shows initialization results from the last recorded AML start. **Logs** opens the diagnostic files. Two mods targeting the same class may work together, but a later transformation can fail if it expects the original bytes. If you're investigating a problem, test each mod alone before trying them together.
 
+**Enable all** and **Disable all** sit to the right of Reset Order. They change every checkbox, including mods that were previously disabled. They preserve configuration and load order. Enable all cannot bypass compatibility checks, global settings or missing dependencies. If you have a mix of enabled and disabled mods, note your selections before using either action.
+
 ## Recovery
 
-- **Game crashes after adding a mod.** Select **Safe mode**. If the game starts, quit it, uncheck the suspect mod, choose **Exit safe mode** and retest. Check AML/logs/aml-0.log. Safe mode also works by creating an empty file named `safe-mode` in the AML directory.
+- **Game crashes after adding a mod.** Close the game, uncheck the suspect mod and retry. For a clean test, **Disable AML** detaches the loader while preserving your checkboxes. Choose **Enable AML** to reconnect it. To test individual mods with the loader attached, use **Disable all**, then check one mod and its requirements at a time.
+- **Advanced troubleshooting.** Safe mode is available through the command line only. It keeps AML attached and skips all Java mods without changing checkboxes. If the manager says **Mods paused by CLI**, run the Normal command below and refresh. Check AML/logs/aml-0.log for details.
 - **Missing or corrupt loader.** Use **Disable AML** or the Disable command below. Safe mode needs a working loader. Reinstall from a verified package to repair.
 - **Manager won't open.** Use the extracted package's AML.cmd or its command line. If you see a checksum error, get a clean package. Don't edit checksum files to suppress the error.
 - **Damaged Airships.json.** Compare the current file with AML/backups before restoring any settings. A backup may predate a game update or another mod. Steam file verification can restore game files and remove the launch entry. Back up other intentional game-file changes first.

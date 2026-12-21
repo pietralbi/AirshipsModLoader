@@ -36,6 +36,7 @@ Close the game before making changes. The manager works even when a mod prevents
 | Add a mod | Choose **Install Mod…**, select an AML JAR or ZIP, and confirm the mod name and version. If several mods are offered, pick one and repeat as needed. |
 | Update a mod | Select the new package with **Install Mod…**. AML matches the mod ID, asks before replacing it and preserves disabled state. |
 | Turn a mod on or off | Click its checkbox or select its row and press **Space**. Settings are retained. |
+| Change every checkbox | **Enable all** checks every installed mod. **Disable all** unchecks them all. Both keep your settings and saved load order. Enabling all also selects mods you had previously turned off. |
 | Change load order | Drag a numbered row or use the four arrow buttons to move it to the top, up one, down one or to the bottom. **Reset Order** restores automatic ordering. |
 | Remove one mod | Select it, click **Remove mod** and confirm. Its settings and the loader stay in place. |
 | Update AML | Extract the new release and run **Install / Update** from that package. Keep the existing `AML` folder. |
@@ -62,9 +63,11 @@ Hover over a row for its description and status details. **Last launch** records
 
 ## Game recovery
 
-1. Open `AML.cmd` beside `Airships.exe`. Choose **Safe mode** and retry from Steam. This skips all Java mods.
-2. If the game starts, close it, disable the suspected mod, then choose **Exit safe mode** and try again. Check **Last launch** and **Logs** for errors.
-3. If safe mode doesn't help, choose **Disable AML** to detach the loader. This also works when the loader JAR is missing. **Enable AML** reconnects it after repair.
+1. Close Airships and open `AML.cmd` beside `Airships.exe`. Choose **Disable AML** to detach the loader without changing your mod selections. Retry from Steam.
+2. If the game starts, quit it. Choose **Enable AML**, uncheck the suspected mod and try again. Check **Last launch** and **Logs** for errors.
+3. To test mods one by one, choose **Disable all**, then check just the mod you want to test and its dependencies. AML stays active. **Enable all** checks every mod, so make a note of your previous selections first.
+
+For troubleshooting with AML attached and your checkboxes unchanged, safe mode remains available from the command line only. Run `.\AML.cmd -Action Safe` from the game folder, then `.\AML.cmd -Action Normal` to resume normal loading.
 
 To remove the loader, use **Uninstall AML** before deleting files or moving the game. Mods, settings, backups and logs are retained. If Steam verification removes AML's launch entry, rerun **Install / Update** from the extracted package.
 

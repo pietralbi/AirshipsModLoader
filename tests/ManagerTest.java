@@ -51,7 +51,9 @@ public class ManagerTest {
                 throw new AssertionError("Unexpected manager state");
             if (!m.buttons.get("Import").isEnabled() ||
                 m.buttons.get("Import").getParent()==m.buttons.get("Folder").getParent() ||
-                m.buttons.get("Import").getParent()==m.buttons.get("Safe").getParent())
+                m.buttons.containsKey("Safe") || m.buttons.get("EnableAll").isEnabled() ||
+                !m.buttons.get("DisableAll").isEnabled() ||
+                m.buttons.get("Import").getParent()==m.buttons.get("Disable").getParent())
                 throw new AssertionError("Action groups");
             if (args.length==4 && args[3].equals("fixture")) {
                 for (String action:new String[]{"Off","On"}) {
@@ -72,6 +74,10 @@ public class ManagerTest {
             if (m.list.getVerticalScrollBar().isVisible()) throw new AssertionError("Unexpected scroll");
             m.setSize(m.getMinimumSize());
             m.selection();
+            layout(m);
+            if (m.buttons.get("DisableAll").getY()!=m.buttons.get("Import").getY() ||
+                m.buttons.get("DisableAll").getX()<=m.buttons.get("Auto").getX())
+                throw new AssertionError("Bulk controls wrapped");
             m.feedback("Drag rows to change load order. Dependencies load first.\n");
             snapshot(m,args[2]+".min.png");
             if (m.buttons.get("Up").isEnabled() ||
@@ -98,6 +104,29 @@ public class ManagerTest {
                 if (m.activeCount()!=1) throw new AssertionError("Dependent still numbered");
                 m.rows.setValueAt(true,m.modIds.indexOf("hello"),0);
                 if (!m.modIds.toString().equals("[zoom, hello, addon, blocked]")) throw new AssertionError("Enable order");
+                File collision=m.root.resolve("mods/hello.jar.off").toFile();
+                try {
+                    if (!collision.createNewFile()) throw new AssertionError("Unexpected file");
+                    m.buttons.get("DisableAll").doClick();
+                    for (String id:new String[]{"zoom","hello","addon","blocked"})
+                        if (!m.root.resolve("mods/"+id+".jar").toFile().isFile()) throw new AssertionError("Partial disable");
+                    if (collision.length()!=0) throw new AssertionError("Overwritten JAR");
+                } catch (java.io.IOException failure) { throw new RuntimeException(failure); }
+                if (!collision.delete()) throw new AssertionError("Fixture cleanup");
+                m.refresh();
+                m.buttons.get("DisableAll").doClick();
+                if (m.activeCount()!=0 || m.buttons.get("DisableAll").isEnabled() ||
+                        !m.buttons.get("EnableAll").isEnabled()) throw new AssertionError("Disable all");
+                for (String name:m.names) if (!m.root.resolve("mods/"+name+".off").toFile().isFile())
+                    throw new AssertionError("Enabled file remained");
+                m.buttons.get("EnableAll").doClick();
+                if (m.buttons.get("EnableAll").isEnabled() || m.activeCount()!=3 ||
+                        !m.modIds.toString().equals("[zoom, hello, addon, blocked]"))
+                    throw new AssertionError("Bulk enable ignored order or requirements");
+                m.rows.setValueAt(false,0,0);
+                if (!m.buttons.get("EnableAll").isEnabled() || !m.buttons.get("DisableAll").isEnabled())
+                    throw new AssertionError("Mixed state");
+                m.buttons.get("EnableAll").doClick();
                 m.run("Auto");
                 if (m.root.resolve("load-order.txt").toFile().exists() || !"hello".equals(m.modIds.get(0)))
                     throw new AssertionError("Reset failed");
