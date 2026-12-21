@@ -1,11 +1,18 @@
 param(
- [ValidateSet('Manage','Install','Disable','Uninstall','Safe','Normal','List','Off','On','Remove','Logs','Config')]
- [string]$Action='Manage',
+ [ValidateSet('Setup','Manage','Install','Disable','Uninstall','Safe','Normal','List','Off','On','Remove','Logs','Config')]
+ [string]$Action='Setup',
  [string]$Game,
  [string]$InstallParent=$env:LOCALAPPDATA,
  [string]$Mod
 )
 $ErrorActionPreference='Stop'
+if ($Action -eq 'Setup') {
+    if ([IO.File]::Exists("$PSScriptRoot\Setup.ps1")) {
+        & "$PSScriptRoot\Setup.ps1" -Game $Game -InstallParent $InstallParent
+        return
+    }
+    $Action='Manage'
+}
 . "$PSScriptRoot\steam.ps1"
 $found=Find-AirshipsGame -Game $Game
 $previous=Join-Path $InstallParent 'AirshipsModLoader'
@@ -111,7 +118,7 @@ $option="-javaagent:$jar"
 $owner=Join-Path $root 'installation.txt'
 $state=if ([IO.File]::Exists($owner)) { [IO.File]::ReadAllLines($owner) }
 if ($state -and $state[0] -ne $path) { throw 'AML already belongs to another installation.' }
-$spec=$null; $on=$Action -eq 'Install'
+$on=$Action -eq 'Install'
 $original=[IO.File]::ReadAllText($path,$utf8)
 $config=ConvertFrom-Json -InputObject $original
 $pattern='"vmArgs"\s*:\s*(?<array>\[(?:[^"\[\]]|"(?:\\.|[^"\\])*")*\])'
@@ -135,7 +142,7 @@ if ($on) {
     $migrate=$keep -contains $oldOption
     if ($migrate) {
         $prior=[IO.File]::ReadAllLines("$previous\installation.txt")
-        if ($prior[0] -ne $path -or [version]$prior[1] -gt [version]'0.1.3') { throw 'Check previous AML ownership and version.' }
+        if ($prior[0] -ne $path -or [version]$prior[1] -gt [version]'0.1.4') { throw 'Check previous AML ownership and version.' }
         $keep=@($keep -ne $oldOption)
         $change=$true
     }
@@ -148,25 +155,6 @@ if ($on) {
     if ($keep -like '-javaagent:*') { Write-Warning 'Additional agent detected. Check compatibility.' }
     if ($keep -like '-javaagent:*\aml-loader.jar*') { throw 'Another AML installation is active.' }
     if (!$state -and [IO.File]::Exists($jar)) { throw 'Unowned loader found.' }
-    $bundle="$PSScriptRoot\bundle.json"
-    if ([IO.File]::Exists($bundle)) {
-        $spec=ConvertFrom-Json -InputObject ([IO.File]::ReadAllText($bundle))
-        if ($spec.id -cnotmatch '^[a-z][a-z0-9_-]{0,62}$') { throw 'Invalid bundle ID' }
-        if ($spec.legacy -and $spec.legacy -match '^[a-zA-Z0-9 _-]+$') {
-            $legacy=Join-Path $InstallParent $spec.legacy
-            if ($spec.oldJar -notmatch '^[a-z0-9_-]+\.jar$') { throw 'Invalid legacy file' }
-            $old="-javaagent:$legacy\$($spec.oldJar)=packr"
-            if ($keep -contains $old) {
-                $keep=@($keep -ne $old)
-                $prefs=$spec.preferences
-                if ($prefs -match '^[a-z0-9_-]+\.properties$' -and [IO.File]::Exists("$legacy\$prefs")) {
-                    $dest=[IO.Directory]::CreateDirectory("$root\config\$($spec.id)")
-                    if (![IO.File]::Exists("$($dest.FullName)\$prefs")) { [IO.File]::Copy("$legacy\$prefs","$($dest.FullName)\$prefs") }
-                }
-                $change=$true
-            }
-        }
-    }
     $keep+=$option
 }
 if ($change) {
@@ -182,28 +170,9 @@ if ($on) {
             if (Test-Path -LiteralPath "$previous\$leaf") { Copy-Settings "$previous\$leaf" "$root\$leaf" }
         }
     }
-    $version=[version]'0.1.3'
+    $version=[version]'0.1.4'
     $installed=if ($state) { [version]$state[1] }
     if ($installed -and ($installed.Major -ne 0 -or $installed.Minor -ne 1)) { throw 'Incompatible AML. Review and uninstall explicitly before replacing.' }
-    if ($spec) {
-        $name=$spec.id+'.jar'
-        $target=Join-Path $mods $name
-        if ([IO.File]::Exists("$target.off")) { $target+='.off' }
-        if ((Get-Digest "$PSScriptRoot\$name") -ne [IO.File]::ReadAllText("$PSScriptRoot\$name.sha256").Trim()) {
-            throw 'Mod checksum mismatch'
-        }
-        if ([IO.File]::Exists($target)) {
-            Add-Type -AssemblyName System.IO.Compression.FileSystem
-            $archive=[IO.Compression.ZipFile]::OpenRead($target)
-            try {
-                $entry=$archive.GetEntry('aml.properties')
-                if (!$entry -or $entry.Length -gt 16384) { throw 'Unknown JAR at mod destination' }
-                $reader=[IO.StreamReader]::new($entry.Open())
-                try { $descriptor=$reader.ReadToEnd() } finally { $reader.Dispose() }
-                if ($descriptor -cnotmatch ('(?m)^id='+$spec.id+'\r?$')) { throw 'A different mod owns that filename' }
-            } finally { $archive.Dispose() }
-        }
-    }
     if ($installed -gt $version -and ![IO.File]::Exists($jar)) { throw 'Repair with the newer AML package' }
     if (!$installed -or $installed -le $version) {
         if (!$localKit) {
@@ -226,10 +195,7 @@ if ($on) {
     if (![IO.File]::Exists("$root\aml.properties")) {
         Write-Atomic "$root\aml.properties" ("enabled=true","strict=true","level=INFO" -join [Environment]::NewLine)
     }
-    if ($spec) {
-        Install-Verified $name $target
-        Write-Host "Installed $name"
-    }
+
 }
 if ($change) {
     if ([IO.File]::ReadAllText($path,$utf8) -cne $original) { throw 'Launcher changed. Retry.' }

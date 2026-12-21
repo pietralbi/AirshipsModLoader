@@ -14,14 +14,14 @@ Install and manage Java mods for **Airships: Conquer the Skies**. Set up AML onc
 
 ## First installation
 
-AML 0.1.3 is an experimental Windows build for Airships 1.2.15.3 on Steam. It uses the game's bundled Java 8. Players don't need a JDK or Python.
+AML 0.1.4 is an experimental Windows build for Airships 1.2.15.3 on Steam. It uses the game's bundled Java 8. Players don't need a JDK or Python.
 
-1. Close Airships. Extract the **entire** `AML-0.1.3-windows.zip` into a writable folder. If your mod includes AML, extract that mod's Windows package instead.
-2. Open **`AML.cmd`** in the extracted folder. Choose **Install / Update** in the Loader row. This is the button to use even when **Install Mod** is greyed out.
-3. Look for **AML configured**. A bundled mod should now appear in the list. For standalone AML, add a mod below.
-4. Launch Airships from Steam. To confirm what actually loaded, reopen the manager and choose **Tools → Last launch**.
+1. Close Airships and extract [AML-0.1.4-windows.zip](https://github.com/pietralbi/AirshipsModLoader/releases/latest).
+2. Run **AML.cmd** from the extracted folder. Choose **Install**, **Update** or **Repair / Enable** as offered. Existing mods and settings are kept.
+3. Choose **Finish** or **Open Mod Manager**. To add [Module Grid](https://github.com/pietralbi/airships-module-grid/releases/latest), run its separate setup after AML.
+4. Launch through Steam. Open **AML.cmd** beside Airships.exe for management and **Tools → Last launch**.
 
-![First-run installer with Loader absent and Install / Update highlighted in the Loader row](docs/images/installer.png)
+![First-time AML setup](docs/images/installer.png)
 
 **Can't find the ZIP?** A source checkout contains the code. [Build the Windows package](CONTRIBUTING.md) to create it under `out/`.
 
@@ -39,7 +39,7 @@ Close the game before making changes. The manager works even when a mod prevents
 | Change every checkbox | **Enable all** checks every installed mod. **Disable all** unchecks them all. Both keep your settings and saved load order. Enabling all also selects mods you had previously turned off. |
 | Change load order | Drag a numbered row or use the four arrow buttons to move it to the top, up one, down one or to the bottom. [**Automatic Order**](docs/players.md#automatic-order) asks before discarding your custom order. AML uses required dependencies, optional dependencies and finally mod IDs to decide what loads next. |
 | Remove one mod | Select it, click **Remove mod** and confirm. Its settings and the loader stay in place. |
-| Update AML | Extract the new release and run **Install / Update** from that package. Keep the existing `AML` folder. |
+| Update AML | Extract the new release and choose **Update** in that package. Keep the existing `AML` folder. |
 
 ### Read the list
 
@@ -69,7 +69,7 @@ Hover over a row for its description and status details. **Last launch** records
 
 For troubleshooting with AML attached and your checkboxes unchanged, safe mode remains available from the command line only. Run `.\AML.cmd -Action Safe` from the game folder, then `.\AML.cmd -Action Normal` to resume normal loading.
 
-To remove the loader, use **Uninstall AML** before deleting files or moving the game. Mods, settings, backups and logs are retained. If Steam verification removes AML's launch entry, rerun **Install / Update** from the extracted package.
+To remove the loader, use **Uninstall AML** before deleting files or moving the game. Mods, settings, backups and logs are retained. If Steam verification removes AML's launch entry, rerun **Repair / Enable** from the extracted package.
 
 [Player reference](docs/players.md) covers custom Steam libraries, command-line controls, settings, backups and manual recovery.
 
@@ -77,7 +77,7 @@ To remove the loader, use **Uninstall AML** before deleting files or moving the 
 
 ## Create a mod
 
-**Loader release 0.1.3 · Public API 0.1 · Java 8 bytecode**
+**Loader release 0.1.4 · Public API 0.1 · Java 8 bytecode**
 
 Start with [Hello.java](examples/Hello.java) and its [descriptor](examples/aml.properties). This example writes a greeting to the AML log without changing gameplay.
 

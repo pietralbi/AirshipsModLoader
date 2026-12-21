@@ -1,6 +1,6 @@
 # Write an AML mod
 
-**Target** Java 8 bytecode · **API** `0.1` · **Loader** `0.1.3`
+**Target** Java 8 bytecode · **API** `0.1` · **Loader** `0.1.4`
 
 AML owns the startup agent, discovery, dependency checks and hook dispatch. A mod supplies a descriptor, an entrypoint and any code it needs. A mod that only logs or reads configuration needs no transformer.
 

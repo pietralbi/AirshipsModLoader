@@ -4,7 +4,7 @@ Open **AML.cmd** beside Airships.exe. In Steam, select Airships and choose **Man
 
 ## Install and update
 
-Close Airships, extract the full Windows package and open its AML.cmd. Click **Install / Update**. The installer searches Steam libraries for app 342560. It backs up Airships.json before changing its launch arguments. It leaves Airships.exe, the game archives, saves and Workshop files alone.
+Close Airships, extract the full Windows package and open its AML.cmd. Choose **Install**, **Update** or **Repair / Enable**. The installer searches Steam libraries for app 342560. It backs up Airships.json before changing its launch arguments. It leaves Airships.exe, the game archives, saves and Workshop files alone.
 
 If discovery fails, open PowerShell in the extracted folder and pass the folder that contains Airships.exe.
 
@@ -56,7 +56,7 @@ Run commands in PowerShell from the folder containing AML.cmd. Use the extracted
 | Command | Effect |
 | --- | --- |
 | `.\AML.cmd` | Open the graphical manager |
-| `.\AML.cmd -Action Install` | Install or reconnect AML. A bundled package also installs its mod. |
+| `.\AML.cmd -Action Install` | Install or reconnect AML. |
 | `.\AML.cmd -Action List` | List installed filenames, including disabled JARs |
 | `.\AML.cmd -Action Off -Mod hello.jar` | Disable hello.jar |
 | `.\AML.cmd -Action On -Mod hello.jar` | Enable hello.jar.off using its original filename |

@@ -4,7 +4,7 @@ import os, subprocess, hashlib, zipfile, tempfile, shutil
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'out'
-VERSION = '0.1.3'
+VERSION = '0.1.4'
 JDK = os.environ.get('JAVA_HOME')
 def tool(name):
     return str(Path(JDK)/'bin'/name) if JDK else name
@@ -32,7 +32,7 @@ def build():
     api=OUT/'aml-api.jar'
     compile_jar(api,(ROOT/'src/aml/api').glob('*.java'),{})
     compile_jar(OUT/'aml-loader.jar',(ROOT/'src').rglob('*.java'),
-                {'META-INF/MANIFEST.MF':b'Manifest-Version: 1.0\r\nPremain-Class: aml.Loader\r\nImplementation-Version: 0.1.3\r\n\r\n'})
+                {'META-INF/MANIFEST.MF':b'Manifest-Version: 1.0\r\nPremain-Class: aml.Loader\r\nImplementation-Version: 0.1.4\r\n\r\n'})
     example(api,OUT/'hello.jar')
     icons={'icons/'+p.name:p.read_bytes() for p in (ROOT/'docs/images/icons').glob('aml-*.png')}
     compile_jar(OUT/'aml-manager.jar',[ROOT/'installer/Manager.java', ROOT/'installer/ModImport.java', ROOT/'src/aml/Mod.java', ROOT/'src/aml/LoadOrder.java', ROOT/'src/aml/Plan.java'],

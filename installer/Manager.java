@@ -163,7 +163,7 @@ public final class Manager extends JPanel {
         body.setOpaque(false);
         body.setBorder(BorderFactory.createEmptyBorder(0,10,5,10));
         JPanel toolbar=section("LOADER");
-        button(toolbar,"Install","Install / Update","Install this package and enable AML for Steam launches.");
+        button(toolbar,"Install","Enable AML","Reconnect the installed loader to Steam launches.");
         button(toolbar,"Disable","Disable AML","Detach the loader without deleting files or settings.");
         button(toolbar,"Uninstall","Uninstall AML","Remove the loader and manager. Keep mod files, settings and logs.");
 
@@ -497,8 +497,7 @@ public final class Manager extends JPanel {
         attached=state.equals("AML configured");
         status.setForeground(attached && !safe?new Color(151,235,214):new Color(255,215,146));
         status.setText(state
-            +(safe?"    Mods paused by CLI":"")
-            +(new File("bundle.json").exists()?"    Mod bundle":""));
+            +(safe?"    Mods paused by CLI":""));
         status.setToolTipText(safe?"Run AML.cmd -Action Normal in the game folder to resume mods.":"Launch configuration for "+game);
         File[] files=root.resolve("mods").toFile().listFiles(f->f.getName().matches(".*\\.jar(\\.off)?"));
         if (files==null) files=new File[0];

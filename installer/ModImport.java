@@ -82,6 +82,24 @@ public final class ModImport implements AutoCloseable {
         }
     }
 
+    /** Entry point for standalone mod setup. Only import the requested ID. */
+    public static void main(String[] args) throws IOException {
+        if (args.length != 4) throw new IOException("Expected directory, JAR, mod ID and action.");
+        try (ModImport pkg = new ModImport(Paths.get(args[0]), Paths.get(args[1]))) {
+            Candidate[] mods = pkg.options();
+            if (mods.length != 1 || !mods[0].id().equals(args[2]))
+                throw new IOException("Unexpected mod package.");
+            Path target = pkg.destination(mods[0]);
+            boolean exists = Files.exists(target);
+            String state = !exists ? "Install" : target.toString().endsWith(".off") ? "Disabled" : "Update";
+            if ("Check".equals(args[3])) System.out.println(state);
+            else {
+                if (!state.equals(args[3])) throw new IOException("Mod state changed. Check again.");
+                pkg.install(mods[0], target, exists);
+            }
+        }
+    }
+
     public Candidate[] options() { return choices.toArray(new Candidate[0]); }
 
     public Path destination(Candidate selected) throws IOException {

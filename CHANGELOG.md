@@ -1,3 +1,7 @@
+# 0.1.4
+
+Dedicated setup for installation, updates and repair. The installed shortcut opens the manager. Standalone mod installers can use the installed manager to import a single verified mod ID.
+
 # 0.1.3
 
 Added Enable all and Disable all beside Automatic Order. Renamed Reset Order to Automatic Order and added confirmation before discarding a custom order. Safe mode remains available through the command line. Disable AML preserves the current mod selections.
