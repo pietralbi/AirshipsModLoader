@@ -127,7 +127,16 @@ public class ManagerTest {
                 if (!m.buttons.get("EnableAll").isEnabled() || !m.buttons.get("DisableAll").isEnabled())
                     throw new AssertionError("Mixed state");
                 m.buttons.get("EnableAll").doClick();
-                m.run("Auto");
+                JButton automatic=m.buttons.get("Auto");
+                if (!"Automatic Order".equals(automatic.getText())) throw new AssertionError("Order label");
+                m.confirmAutomaticOrder=()->false;
+                automatic.doClick();
+                m.refresh();
+                if (!automatic.isEnabled() || !"zoom".equals(m.modIds.get(0)))
+                    throw new AssertionError("Cancel lost custom order");
+                m.confirmAutomaticOrder=()->true;
+                automatic.doClick();
+                if (automatic.isEnabled() || m.activeCount()!=3) throw new AssertionError("Automatic state");
                 if (m.root.resolve("load-order.txt").toFile().exists() || !"hello".equals(m.modIds.get(0)))
                     throw new AssertionError("Reset failed");
                 m.refresh();

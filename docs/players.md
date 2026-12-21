@@ -20,11 +20,25 @@ Only install **trusted Java mods**. They have your Windows permissions. Do not s
 
 Choose **Install Mod…** and select a JAR or ZIP. Check the name and version before confirming. For a ZIP with several mods, select one at a time. AML imports only the selected JAR. The importer allows up to 64 MiB per JAR, 128 MiB total, 64 JAR candidates and 10,000 ZIP entries. A normal Workshop mod, an installer or a resource-only ZIP won't work here.
 
-Check a row or press Space to toggle it. Drag numbered rows to set load order. Dependencies load first. **Reset Order** deletes the saved custom order (`load-order.txt`). AML recalculates the order from the current mods, choosing the lowest mod ID among those whose dependencies are ready. It cannot restore the order from when you opened the manager. Your checkboxes stay unchanged. **Refresh** scans local files. Hover for details. Changes apply when you next start the game.
+Check a row or press Space to toggle it. Drag numbered rows to set load order. **Refresh** scans local files. Hover for details. Changes apply when you next start the game.
 
 **Last launch** shows initialization results from the last recorded AML start. **Logs** opens the diagnostic files. Two mods targeting the same class may work together, but a later transformation can fail if it expects the original bytes. If you're investigating a problem, test each mod alone before trying them together.
 
-**Enable all** and **Disable all** sit to the right of Reset Order. They change every checkbox, including mods that were previously disabled. They preserve configuration and load order. Enable all cannot bypass compatibility checks, global settings or missing dependencies. If you have a mix of enabled and disabled mods, note your selections before using either action.
+**Enable all** and **Disable all** sit to the right of **Automatic Order**. They change every checkbox, including mods that were previously disabled. They preserve configuration and load order. Enable all cannot bypass compatibility checks, global settings or missing dependencies. If you have a mix of enabled and disabled mods, note your selections before using either action.
+
+## Automatic Order
+
+AML uses automatic order until you move a row. To switch back, choose **Automatic Order**. **Cancel** or closing the prompt keeps your saved order. **Use Automatic Order** permanently deletes `load-order.txt` and recalculates the list. Your checkboxes stay unchanged. The button is disabled when there is no custom order to discard.
+
+AML reads each enabled mod's `aml.properties` inside its JAR. At each step it uses these rules.
+
+1. **Required dependencies** (`requires`) must load first. A missing or failed requirement blocks the dependent mod.
+2. **Optional dependencies** (`optional`) get a chance to load first when available. A missing optional mod is fine.
+3. **Ties** go to the first internal `id` in alphabetical order, regardless of display name or filename. A custom order breaks ties before IDs do.
+
+For example, suppose `atlas` requires `library`, `badges` optionally uses `library`, and `colors` and `library` have no dependencies. AML loads **colors → library → atlas → badges**. First, `colors` wins the tie with `library`. Once `library` loads, `atlas` wins the tie with `badges`.
+
+Disable `library` and the order becomes **badges → colors**. AML skips `atlas` because its requirement is missing. Check **Last launch** for actual results after starting the game.
 
 ## Recovery
 

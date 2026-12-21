@@ -168,6 +168,21 @@ Among mods whose required dependencies have been considered, AML prefers those w
 
 For example, if `overlay` requires `library`, moving `overlay` before `library` cannot make it load first. If `library` fails to initialize, neither appears among successful loads. The manager previews metadata without executing entrypoints. Use **Last launch** and the log for actual outcomes.
 
+### Worked example of automatic order
+
+These are ordering fields from four separate `aml.properties` descriptors. Keep the other required fields from the example mod in each JAR.
+
+| id | requires | optional |
+| --- | --- | --- |
+| `atlas` | `library` | |
+| `badges` | | `library` |
+| `colors` | | |
+| `library` | | |
+
+With no `load-order.txt`, AML picks `colors` before `library` by lexical ID. It defers `badges` because its optional dependency is pending. After `library`, both remaining mods are ready, so `atlas` precedes `badges`. AML reevaluates candidates after each pick. If all eligible candidates are waiting on optional dependencies, AML breaks the tie anyway to avoid a deadlock.
+
+With a saved preference of `library`, `badges`, `atlas`, `colors`, AML can follow that exact order. Confirming **Automatic Order** removes the preference and restores `colors → library → atlas → badges` for this set of mods.
+
 ## 6. Package and distribute
 
 Ship one mod JAR with its descriptor and all necessary compiled classes. A ZIP can wrap multiple independent mod JARs. The user picks one at a time. Loose files beside them are ignored. Put default resources inside the JAR and copy mutable settings to the context directory on first use.

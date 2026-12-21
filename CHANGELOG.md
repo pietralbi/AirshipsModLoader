@@ -1,6 +1,6 @@
 # 0.1.3
 
-Added Enable all and Disable all beside Reset Order. Safe mode remains available through the command line. Disable AML preserves the current mod selections.
+Added Enable all and Disable all beside Automatic Order. Renamed Reset Order to Automatic Order and added confirmation before discarding a custom order. Safe mode remains available through the command line. Disable AML preserves the current mod selections.
 
 Single load-order column, dependency-aware row moves, Last launch diagnostics and grouped movement icons. The player guide now includes three manager views. Developer documentation covers the API, packaging and file layout.
 

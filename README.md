@@ -37,7 +37,7 @@ Close the game before making changes. The manager works even when a mod prevents
 | Update a mod | Select the new package with **Install Mod…**. AML matches the mod ID, asks before replacing it and preserves disabled state. |
 | Turn a mod on or off | Click its checkbox or select its row and press **Space**. Settings are retained. |
 | Change every checkbox | **Enable all** checks every installed mod. **Disable all** unchecks them all. Both keep your settings and saved load order. Enabling all also selects mods you had previously turned off. |
-| Change load order | Drag a numbered row or use the four arrow buttons to move it to the top, up one, down one or to the bottom. **Reset Order** clears your custom order. Dependencies load first. AML picks the lowest mod ID among mods ready to load. |
+| Change load order | Drag a numbered row or use the four arrow buttons to move it to the top, up one, down one or to the bottom. [**Automatic Order**](docs/players.md#automatic-order) asks before discarding your custom order. AML uses required dependencies, optional dependencies and finally mod IDs to decide what loads next. |
 | Remove one mod | Select it, click **Remove mod** and confirm. Its settings and the loader stay in place. |
 | Update AML | Extract the new release and run **Install / Update** from that package. Keep the existing `AML` folder. |
 

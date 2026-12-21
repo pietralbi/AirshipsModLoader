@@ -282,7 +282,7 @@ public final class Manager extends JPanel {
         arrow(arrows,"Down","Move down one row",true,false);
         arrow(arrows,"Bottom","Move to bottom",true,true);
         tools.add(arrows);
-        button(tools,"Auto","Reset Order","Clear the saved order. Dependencies load first, then ready mods are sorted by ID.");
+        button(tools,"Auto","Automatic Order","Use required and optional dependencies, then mod IDs. Asks before discarding your custom order.");
         tools.add(Box.createHorizontalStrut(8));
         button(tools,"EnableAll","Enable all","Check every installed mod. Dependency and compatibility checks still apply.");
         button(tools,"DisableAll","Disable all","Uncheck every mod. AML stays attached and keeps your settings and load order.");
@@ -620,6 +620,16 @@ public final class Manager extends JPanel {
         JOptionPane.showMessageDialog(this,new JScrollPane(text),"Last recorded AML launch",JOptionPane.PLAIN_MESSAGE);
     }
 
+    java.util.function.BooleanSupplier confirmAutomaticOrder = () -> {
+        String[] choices={"Use Automatic Order","Cancel"};
+        return JOptionPane.showOptionDialog(this,
+            "Discard your saved custom order? This cannot be undone.\n\n"+
+            "AML loads required dependencies first and prefers optional ones when available.\n"+
+            "Mod IDs break ties. Your enabled mods will stay the same.",
+            "Switch to Automatic Order?",JOptionPane.DEFAULT_OPTION,JOptionPane.WARNING_MESSAGE,
+            null,choices,choices[1])==0;
+    };
+
     void run(String action) {
         try {
             feedback("");
@@ -633,6 +643,7 @@ public final class Manager extends JPanel {
                 case "Down": moveMod(index,index+1); return;
                 case "Bottom": moveMod(index,names.size()-1); return;
                 case "Auto":
+                    if (!confirmAutomaticOrder.getAsBoolean()) return;
                     Files.deleteIfExists(root.resolve("load-order.txt"));
                     feedback("Automatic load order restored. Dependencies load first.");
                     refresh();
