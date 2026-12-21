@@ -56,6 +56,24 @@ public class ManagerTest {
                 m.buttons.get("Import").getParent()==m.buttons.get("Disable").getParent())
                 throw new AssertionError("Action groups");
             if (args.length==4 && args[3].equals("fixture")) {
+                java.nio.file.Path loader=m.root.resolve("aml-loader.jar");
+                String agent="\"-javaagent:"+loader.toString().toUpperCase(java.util.Locale.ROOT).replace("\\","\\\\")+"\"";
+                String config="{\"vmArgs\":[\"-Xmx4G\","+agent+"]}";
+                if (!Manager.configured(config,loader) ||
+                    Manager.configured(config.replace("JAR","JAR.old"),loader) ||
+                    Manager.configured("{\"vmArgs\":[],\"other\":"+agent+"}",loader))
+                    throw new AssertionError("Windows agent path detection");
+                java.nio.file.Path report=m.root.resolve("last-load.properties");
+                try {
+                    if (!m.count.getText().endsWith("(\u2014)")) throw new AssertionError("No previous run");
+                    java.nio.file.Files.write(report,"failure.broken=failed\n".getBytes("UTF-8"));
+                    m.refresh();
+                    if (!m.count.getText().endsWith("(0)")) throw new AssertionError("Zero loaded");
+                    java.nio.file.Files.write(report,"order.hello=1\nfailure.broken=failed\n".getBytes("UTF-8"));
+                    m.refresh();
+                    if (!m.count.getText().endsWith("(1)")) throw new AssertionError("One loaded");
+                    java.nio.file.Files.delete(report);
+                } catch (java.io.IOException e) { throw new RuntimeException(e); }
                 for (String action:new String[]{"Off","On"}) {
                     if (!m.mods.editCellAt(0,m.mods.convertColumnIndexToView(0))) throw new AssertionError("Checkbox unavailable");
                     ((JCheckBox)m.mods.getEditorComponent()).doClick();

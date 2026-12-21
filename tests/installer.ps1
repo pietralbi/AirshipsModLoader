@@ -6,7 +6,7 @@ try {
     if ($LASTEXITCODE) { throw 'Importer test compile failed' }
     & "$env:JAVA_HOME\bin\java.exe" -cp "$out\aml-manager.jar;$root" ImportTest $out "$root\imports"
     if ($LASTEXITCODE) { throw 'Importer tests failed' }
-    Expand-Archive -LiteralPath "$PSScriptRoot\..\out\AML-0.1.4-windows.zip" -DestinationPath "$root\kit"
+    Expand-Archive -LiteralPath "$PSScriptRoot\..\out\AML-0.1.6-windows.zip" -DestinationPath "$root\kit"
     $game=New-Item -ItemType Directory "$root\game"
     foreach ($f in 'Airships.exe','jre\bin\java.exe','asplit-A.zip','asplit-B.zip','lib\CatEngine.jar') {
         New-Item -ItemType File -Force "$game\$f" | Out-Null
@@ -46,21 +46,21 @@ try {
     } finally { Pop-Location }
     $state="$homeDir\installation.txt"
     $lines=Get-Content $state
-    $lines[1]='0.1.3'
-    Set-Content $state $lines -Encoding ASCII
-    if ((& "$root\kit\Setup.ps1" -Game $game.FullName -Check).Button -ne 'Update to 0.1.4') { throw 'Upgrade not offered' }
-    Invoke-TestAction Install
-    if ((Get-Content $state)[1] -ne '0.1.4') { throw 'Update failed' }
     $lines[1]='0.1.5'
     Set-Content $state $lines -Encoding ASCII
+    if ((& "$root\kit\Setup.ps1" -Game $game.FullName -Check).Button -ne 'Update to 0.1.6') { throw 'Upgrade not offered' }
     Invoke-TestAction Install
-    if ((Get-Content $state)[1] -ne '0.1.5') { throw 'Downgrade' }
+    if ((Get-Content $state)[1] -ne '0.1.6') { throw 'Update failed' }
+    $lines[1]='0.1.7'
+    Set-Content $state $lines -Encoding ASCII
+    Invoke-TestAction Install
+    if ((Get-Content $state)[1] -ne '0.1.7') { throw 'Downgrade' }
     $lines[1]='0.0.9'
     Set-Content $state $lines -Encoding ASCII
     $refused=$false
     try { Invoke-TestAction Install } catch { $refused=$true }
     if (!$refused) { throw 'Incompatible replacement' }
-    $lines[1]='0.1.4'
+    $lines[1]='0.1.6'
     Set-Content $state $lines -Encoding ASCII
     Set-Content "$homeDir\aml-loader.jar" 'damaged'
     Set-Content $path $config -Encoding ASCII

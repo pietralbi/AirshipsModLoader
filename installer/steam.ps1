@@ -48,3 +48,29 @@ function Find-AirshipsGame {
     }
     throw 'Airships was not found. In Steam, browse local files and pass the folder to AML.cmd -Game "path".'
 }
+
+function Test-AirshipsRunning {
+    if ([Diagnostics.Process]::GetProcessesByName('Airships').Length -gt 0) { return $true }
+    return [Microsoft.Win32.Registry]::GetValue('HKEY_CURRENT_USER\Software\Valve\Steam\Apps\342560','Running',0) -eq 1
+}
+
+function Start-AirshipsGame {
+    # Other manager windows must not send a second request while Steam starts.
+    $gate=[Threading.Mutex]::new($false,'Local\AirshipsModLoader-Launch-342560')
+    $held=$false
+    try {
+        try { $held=$gate.WaitOne(0) }
+        catch [Threading.AbandonedMutexException] { $held=$true }
+        if (!$held) { return 'A launch is already in progress.' }
+        if (Test-AirshipsRunning) { return 'Airships is already running.' }
+        Start-Process -FilePath 'steam://rungameid/342560' -ErrorAction Stop
+        for ($i=0; $i -lt 90; $i++) {
+            Start-Sleep -Milliseconds 500
+            if (Test-AirshipsRunning) { return 'Airships is running.' }
+        }
+        return 'Steam has not confirmed startup. Check Steam before trying again.'
+    } finally {
+        if ($held) { $gate.ReleaseMutex() }
+        $gate.Dispose()
+    }
+}

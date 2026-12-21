@@ -15,6 +15,8 @@ public final class Plan {
     final Map<String,String> issues=new LinkedHashMap<>();
     private final Map<String,Integer> positions=new HashMap<>();
     private final Properties last=new Properties();
+    private Integer loadedLastLaunch;
+    public Integer loadedLastLaunch() { return loadedLastLaunch; }
     private String paused;
 
     Plan(Path root,Properties config) {
@@ -120,7 +122,20 @@ public final class Plan {
         if (Files.exists(settings)) try(InputStream in=Files.newInputStream(settings)) { config.load(in); }
         Plan plan=new Plan(root,config);
         Path history=root.resolve("last-load.properties");
-        if (Files.exists(history)) try(InputStream in=Files.newInputStream(history)) { plan.last.load(in); }
+        if (Files.exists(history)) try (InputStream in=Files.newInputStream(history)) {
+            plan.last.load(in);
+            Set<Integer> positions=new HashSet<>();
+            for (String key:plan.last.stringPropertyNames()) {
+                if (!key.startsWith("order.")) continue;
+                int position=Integer.parseInt(plan.last.getProperty(key));
+                if (position<1 || key.length()==6 || !positions.add(position))
+                    throw new IllegalArgumentException("Invalid load order");
+            }
+            plan.loadedLastLaunch=positions.size();
+        } catch (IOException | IllegalArgumentException invalidReport) {
+            // Historical diagnostics must not block planning the next launch.
+            plan.last.clear();
+        }
         if (!attached) plan.paused="Loader inactive";
         else if (Files.exists(root.resolve("safe-mode"))) plan.paused="Safe mode";
         else if (!plan.enabled("enabled")) plan.paused="Disabled in config";

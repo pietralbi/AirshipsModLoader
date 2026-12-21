@@ -1,6 +1,6 @@
 # AML player reference
 
-Open **AML.cmd** beside Airships.exe. In Steam, select Airships and choose **Manage → Browse local files** to find it. The game starts through Steam as usual. The manager can be closed.
+Open **AML.cmd** beside Airships.exe. In Steam, select Airships and choose **Manage → Browse local files** to find it. Choose **Launch game** to start through Steam. AML checks for an existing game or pending launch. **Loaded last launch** counts successful initializations in the last AML report. A dash means no report is available. The manager can be closed.
 
 ## Install and update
 

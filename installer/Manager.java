@@ -12,6 +12,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.jar.*;
+import java.util.regex.*;
 
 public final class Manager extends JPanel {
     final Path root;
@@ -90,15 +91,16 @@ public final class Manager extends JPanel {
         b.setFont(b.getFont().deriveFont(Font.BOLD,12f));
         boolean primary=action.equals("Import") || action.equals("Install");
         boolean link=Arrays.asList("Folder","Config","Logs","History","Refresh").contains(action);
-        Color bg=primary ? teal : link ? getBackground() : Color.WHITE;
+        boolean play=action.equals("Launch");
+        Color bg=play ? new Color(23,83,103) : primary ? teal : link ? getBackground() : Color.WHITE;
         b.setBackground(bg);
-        b.setForeground(primary ? Color.WHITE :
+        b.setForeground(primary || play ? Color.WHITE :
                 action.equals("Remove") || action.equals("Uninstall") ? new Color(148,52,46) : navy);
         b.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(
                 primary ? teal : new Color(193,207,215)),
                 BorderFactory.createEmptyBorder(6,10,6,10)));
         b.getModel().addChangeListener(e->b.setBackground(b.getModel().isRollover() && b.isEnabled()
-                ? (primary ? teal.darker() : new Color(223,238,241)) : bg));
+                ? (play ? new Color(0,109,112) : primary ? teal.darker() : new Color(223,238,241)) : bg));
         if (link) {
             b.setForeground(teal);
             b.setBorder(BorderFactory.createEmptyBorder(5,8,5,8));
@@ -149,7 +151,7 @@ public final class Manager extends JPanel {
         header.setBorder(BorderFactory.createEmptyBorder(9,16,9,12));
         count.setFont(uiFont.deriveFont(Font.BOLD,17f));
         count.setForeground(Color.WHITE);
-        count.setToolTipText(game);
+        count.setToolTipText("Installed includes disabled mods. Loaded counts successful starts on the last recorded AML launch. A dash means no report.");
         status.setFont(uiFont.deriveFont(Font.BOLD,12f));
         status.setHorizontalAlignment(SwingConstants.RIGHT);
         status.setToolTipText("Launch configuration for "+game);
@@ -291,13 +293,35 @@ public final class Manager extends JPanel {
         button(folders,"Config","Configuration","Open per-mod settings.");
         button(folders,"History","Last launch","View the actual initialization order and failures from the previous AML start.");
         button(folders,"Logs","Logs","Inspect startup and compatibility diagnostics.");
-        JPanel groups=new JPanel(new GridLayout(0,1,0,3));
+        JPanel controls=new JPanel(new GridLayout(2,1,0,3));
+        controls.setOpaque(false);
+        controls.add(toolbar);
+        controls.add(folders);
+        JPanel lower=new JPanel(new BorderLayout(12,0));
+        lower.setOpaque(false);
+        lower.add(controls);
+        JButton launch=button(null,"Launch","Launch game","Start Airships through Steam unless it is already running.");
+        launch.setFont(uiFont.deriveFont(Font.BOLD,17f));
+        launch.setIcon(new Icon() {
+            public int getIconWidth() { return 16; }
+            public int getIconHeight() { return 18; }
+            public void paintIcon(Component c,Graphics g,int x,int y) {
+                Graphics2D pen=(Graphics2D)g.create();
+                pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);
+                pen.setColor(c.getForeground());
+                pen.fillPolygon(new int[]{x,x,x+14},new int[]{y,y+18,y+9},3);
+                pen.dispose();
+            }
+        });
+        launch.setIconTextGap(9);
+        launch.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(19,68,85)),
+            BorderFactory.createEmptyBorder(0,22,0,22)));
+        lower.add(launch,BorderLayout.EAST);
+        JPanel groups=new JPanel(new BorderLayout(0,3));
         groups.setOpaque(false);
-        // FlowLayout wraps silently when the Windows font requires more space.
-        setMinimumSize(new Dimension(Math.max(680,tools.getPreferredSize().width+28),326));
-        groups.add(tools);
-        groups.add(toolbar);
-        groups.add(folders);
+        groups.add(tools,BorderLayout.NORTH);
+        groups.add(lower);
+        setMinimumSize(new Dimension(Math.max(680,groups.getPreferredSize().width+28),326));
         library.add(groups,BorderLayout.SOUTH);
         body.add(library);
         output.setEditable(false);
@@ -461,7 +485,9 @@ public final class Manager extends JPanel {
             install.setToolTipText("Reconnect the installed loader. Run a downloaded package for updates.");
             install.setVisible(!attached);
         }
-        count.setText("Installed mods  ("+rows.getRowCount()+")");
+        Integer loaded=plan==null?null:plan.loadedLastLaunch();
+        count.setText("Installed mods ("+rows.getRowCount()+")     Loaded last launch ("+
+            (loaded==null?"\u2014":loaded)+")");
         selection();
         revalidate();
         repaint();
@@ -479,6 +505,23 @@ public final class Manager extends JPanel {
         messages.getViewport().setViewPosition(new Point());
     }
 
+    // Steam and Explorer may spell the same Windows folder with different casing.
+    static boolean configured(String config,Path loader) {
+        Matcher start=Pattern.compile("\"vmArgs\"\\s*:\\s*\\[").matcher(config);
+        if (!start.find()) return false;
+        Matcher arg=Pattern.compile("\\s*\"((?:[^\"\\\\]++|\\\\.)*+)\"\\s*([,\\]])").matcher(config);
+        int next=start.end();
+        while (arg.region(next,config.length()).lookingAt()) {
+            String value=arg.group(1).replace("\\\\","\\").replace("\\/","/");
+            if (value.startsWith("-javaagent:") &&
+                value.substring("-javaagent:".length()).replace('/','\\')
+                    .equalsIgnoreCase(loader.toString().replace('/','\\'))) return true;
+            if (arg.group(2).equals("]")) break;
+            next=arg.end();
+        }
+        return false;
+    }
+
     void refresh() {
         int previous=mods.getSelectedRow();
         String selected=previous<0?null:names.get(previous);
@@ -489,7 +532,7 @@ public final class Manager extends JPanel {
         try {
             if (Files.exists(root.resolve("aml-loader.jar"))) {
                 String config=new String(Files.readAllBytes(Paths.get(game,"Airships.json")),"UTF-8");
-                state=config.replace("\\\\","\\").contains("-javaagent:"+root.resolve("aml-loader.jar"))
+                state=configured(config,root.resolve("aml-loader.jar"))
                     ? "AML configured" : "AML detached";
             }
         } catch (IOException e) { state="Cannot read launcher settings"; }
@@ -629,11 +672,37 @@ public final class Manager extends JPanel {
             null,choices,choices[1])==0;
     };
 
+    void launchGame() {
+        JButton launch=buttons.get("Launch");
+        if (!launch.isEnabled()) return;
+        launch.setEnabled(false);
+        feedback("Checking Airships and requesting launch through Steam...");
+        new SwingWorker<String,Void>() {
+            protected String doInBackground() throws Exception {
+                Process child=new ProcessBuilder(System.getenv("SystemRoot")+"\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                    "-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",root.resolve("AML.ps1").toString(),
+                    "-Game",game,"-Action","Launch").redirectErrorStream(true).start();
+                StringBuilder message=new StringBuilder();
+                try (BufferedReader input=new BufferedReader(new InputStreamReader(child.getInputStream()))) {
+                    for (String line;(line=input.readLine())!=null;) message.append(line).append('\n');
+                }
+                if (child.waitFor()!=0) throw new IOException(message.toString());
+                return message.toString();
+            }
+            protected void done() {
+                launch.setEnabled(true);
+                try { feedback(get()); }
+                catch (Exception ex) { feedback("Could not launch Airships. Check Steam. "+ex.getMessage()); }
+            }
+        }.execute();
+    }
+
     void run(String action) {
         try {
             feedback("");
             int index=mods.getSelectedRow();
             switch (action) {
+                case "Launch": launchGame(); return;
                 case "EnableAll": setAll(true); return;
                 case "DisableAll": setAll(false); return;
                 case "History": history(); return;

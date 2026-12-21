@@ -2,7 +2,7 @@
 
 # Airships Mod Loader
 
-Install and manage Java mods for **Airships: Conquer the Skies**. Set up AML once, then use **Play** in Steam. You can close the manager before playing.
+Install and manage Java mods for **Airships: Conquer the Skies**. Use **Launch game** in the manager to start Airships through Steam. AML checks for an existing game or pending launch first. You can close the manager before playing.
 
 **Already installed?** In Steam, open Airships → **Manage → Browse local files**. Double-click **`AML.cmd`** beside `Airships.exe` to manage mods.
 
@@ -14,9 +14,9 @@ Install and manage Java mods for **Airships: Conquer the Skies**. Set up AML onc
 
 ## First installation
 
-AML 0.1.4 is an experimental Windows build for Airships 1.2.15.3 on Steam. It uses the game's bundled Java 8. Players don't need a JDK or Python.
+AML 0.1.6 is an experimental Windows build for Airships 1.2.15.3 on Steam. It uses the game's bundled Java 8. Players don't need a JDK or Python.
 
-1. Close Airships and extract [AML-0.1.4-windows.zip](https://github.com/pietralbi/AirshipsModLoader/releases/latest).
+1. Close Airships and extract [AML-0.1.6-windows.zip](https://github.com/pietralbi/AirshipsModLoader/releases/latest).
 2. Run **AML.cmd** from the extracted folder. Choose **Install**, **Update** or **Repair / Enable** as offered. Existing mods and settings are kept.
 3. Choose **Finish** or **Open Mod Manager**. To add [Module Grid](https://github.com/pietralbi/airships-module-grid/releases/latest), run its separate setup after AML.
 4. Launch through Steam. Open **AML.cmd** beside Airships.exe for management and **Tools → Last launch**.
@@ -42,6 +42,8 @@ Close the game before making changes. The manager works even when a mod prevents
 | Update AML | Extract the new release and choose **Update** in that package. Keep the existing `AML` folder. |
 
 ### Read the list
+
+**Installed mods** counts files, including disabled mods. **Loaded last launch** counts successful initializations in the last AML report, even if you changed mods since then. A dash means no report is available. See **Tools → Last launch** for details.
 
 **Load Order** shows the planned sequence for the next launch. Numbered mods load from top to bottom. Dependencies go first. If a move would break that order, the manager explains which mod needs to load first. A dash means the mod isn't scheduled to load.
 
@@ -77,7 +79,7 @@ To remove the loader, use **Uninstall AML** before deleting files or moving the 
 
 ## Create a mod
 
-**Loader release 0.1.4 · Public API 0.1 · Java 8 bytecode**
+**Loader release 0.1.6 · Public API 0.1 · Java 8 bytecode**
 
 Start with [Hello.java](examples/Hello.java) and its [descriptor](examples/aml.properties). This example writes a greeting to the AML log without changing gameplay.
 

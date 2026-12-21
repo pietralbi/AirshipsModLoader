@@ -92,7 +92,7 @@ AirshipsModLoader/
 
 | Artifact under `out/` | Consumer |
 | --- | --- |
-| `AML-0.1.4-windows.zip` | Players. Extract fully and run AML.cmd. Includes manager, loader, installer scripts, documentation, examples and license. |
+| `AML-0.1.6-windows.zip` | Players. Extract fully and run AML.cmd. Includes manager, loader, installer scripts, documentation, examples and license. |
 | `aml-api.jar` | Developers. Compile-time dependency distributed separately. |
 | `aml-loader.jar` | Startup agent with API and loader implementation. |
 | `aml-manager.jar` | Optional manager with the metadata and ordering code needed for offline preview. |

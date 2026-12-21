@@ -1,3 +1,11 @@
+# 0.1.6
+
+Launch game opens Airships through Steam and guards against duplicate launches.
+
+# 0.1.5
+
+Fixed incorrect detached status for Windows paths with different capitalization. The manager now separates installed mods from successful loads on the last recorded AML launch.
+
 # 0.1.4
 
 Dedicated setup for installation, updates and repair. The installed shortcut opens the manager. Standalone mod installers can use the installed manager to import a single verified mod ID.

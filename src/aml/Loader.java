@@ -43,7 +43,7 @@ public final class Loader {
         log.addHandler(handler);
         log.setUseParentHandlers(false);
         log.setLevel(Level.parse(config.getProperty("level","INFO")));
-        log.info("AML 0.1.4 startup");
+        log.info("AML 0.1.6 startup");
         try {
             Plan plan=new Plan(home,config);
             plan.scan();
