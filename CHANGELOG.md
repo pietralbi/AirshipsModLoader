@@ -1,3 +1,10 @@
+# 0.1.7
+
+- Preserve the last accepted class bytes when a hook declines, throws or returns malformed output. AML checks class identity and structure without loading targets. The JVM still verifies bytecode.
+- Warn when a registered target has already loaded. Set `level=FINE` to see the defining loader and code source as targets load.
+- Document shared library mods using `requires` and test dependency ordering, class visibility and collisions. Public API 0.1 and Java 8 support are unchanged.
+- Verified all three ModuleGrid 0.2.1 transformations in the Airships 1.2.15.3 editor through Steam/Packr and repeated the test with final AML 0.1.7 and Module Grid 0.2.2. See the [test record](docs/testing.md).
+
 # 0.1.6
 
 Launch game opens Airships through Steam and guards against duplicate launches.

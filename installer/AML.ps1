@@ -143,7 +143,7 @@ if ($on) {
     $migrate=$keep -contains $oldOption
     if ($migrate) {
         $prior=[IO.File]::ReadAllLines("$previous\installation.txt")
-        if ($prior[0] -ne $path -or [version]$prior[1] -gt [version]'0.1.6') { throw 'Check previous AML ownership and version.' }
+        if ($prior[0] -ne $path -or [version]$prior[1] -gt [version]'0.1.7') { throw 'Check previous AML ownership and version.' }
         $keep=@($keep -ne $oldOption)
         $change=$true
     }
@@ -171,7 +171,7 @@ if ($on) {
             if (Test-Path -LiteralPath "$previous\$leaf") { Copy-Settings "$previous\$leaf" "$root\$leaf" }
         }
     }
-    $version=[version]'0.1.6'
+    $version=[version]'0.1.7'
     $installed=if ($state) { [version]$state[1] }
     if ($installed -and ($installed.Major -ne 0 -or $installed.Minor -ne 1)) { throw 'Incompatible AML. Review and uninstall explicitly before replacing.' }
     if ($installed -gt $version -and ![IO.File]::Exists($jar)) { throw 'Repair with the newer AML package' }

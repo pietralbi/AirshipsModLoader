@@ -1,12 +1,12 @@
 # Write an AML mod
 
-**Target** Java 8 bytecode · **API** `0.1` · **Loader** `0.1.6`
+**Target** Java 8 bytecode · **API** `0.1` · **Loader** `0.1.7`
 
 AML owns the startup agent, discovery, dependency checks and hook dispatch. A mod supplies a descriptor, an entrypoint and any code it needs. A mod that only logs or reads configuration needs no transformer.
 
 ## 1. Build the example
 
-Use a JDK with `--release 8` support. The project uses JDK 21. The game's Java 8 runtime is enough to play but doesn't supply the development toolchain.
+Use a JDK with `--release 8` support. The project targets Java 8 using a newer JDK. CI uses JDK 21. The game's Java 8 runtime is enough to play but doesn't supply the development toolchain.
 
 From the repository root, run `python build.py` to generate `out/aml-api.jar` and `out/hello.jar`. Alternatively use the matching API artifact and the included [example sources](../examples/Hello.java). The following PowerShell commands build the example independently. Set `JAVA_HOME` to your JDK and place the API at `out/aml-api.jar`.
 
@@ -124,41 +124,59 @@ Choose defaults for missing files, validate values and write updates through a t
 
 ## 4. Register a transformer
 
-The following complete entrypoint observes loading without replacing any bytes. Save it as `Observe.java` and use `entrypoint=example.Observe` with a fresh ID. The target uses slashes, no leading slash and no `.class` suffix.
+The [observer](../examples/observe/Observe.java) registers `demo/Target` and returns `null` after logging the input length. The [patch](../examples/patch/Patch.java) checks the incoming bytes against a SHA-256 digest and replaces only the matching synthetic class. Its [descriptor](../examples/patch/aml.properties) requires both the observer and [library](../examples/atlaslib/Library.java), so the observation always happens first. Run the [three example scenarios](../examples/README.md) to see the log outcomes without installing a mod.
 
-```java
-package example;
-
-import aml.api.AirshipsMod;
-import aml.api.ModContext;
-import java.lang.instrument.ClassFileTransformer;
-import java.security.ProtectionDomain;
-import java.util.logging.Logger;
-
-public final class Observe implements AirshipsMod {
-    public void initialize(ModContext context) {
-        final Logger log = context.logger();
-        context.register("com/zarkonnen/airships/EditPalettePanel",
-            new ClassFileTransformer() {
-                @Override
-                public byte[] transform(ClassLoader loader, String name,
-                        Class<?> redefining, ProtectionDomain domain, byte[] input) {
-                    log.info("Observed " + name + " (" + input.length + " bytes)");
-                    return null;
-                }
-            });
-    }
-}
-```
+For a real mod, register the JVM internal name, such as `com/zarkonnen/airships/EditPalettePanel`. Use slashes with no leading slash or `.class` suffix. Keep the mod’s own package distinct. The synthetic replacement demonstrates the API contract. A game mod should patch the supplied bytes in memory and ship only its own code.
 
 AML registers its dispatcher after initialization. **Do not force-load targets during initialization**, including through class literals, reflective lookups or static fields. A class loaded too early can miss the hook. To check a known build, read class resources as streams, verify the expected hashes and recheck the actual input during transformation.
 
 1. Hooks for a class run in successful initialization order. Each receives a copy of the preceding result.
 2. Return `null` to leave the current bytes unchanged. Return a complete JVM class file to replace them. Use a tested bytecode library when appropriate.
-3. If a hook throws or returns an obviously invalid header, AML logs the error and retains the preceding bytes. The JVM can still reject structurally invalid output later.
+3. If a hook throws or returns an obviously malformed class, AML logs the error and retains the preceding bytes. The JVM can still reject structurally invalid output later.
 4. **Last overlap** means multiple mods registered hooks on one target. It does not establish that both rewrote it or that a conflict occurred. Test alone, together and in both orders.
 
-Game classes and helpers share the system class loader. Avoid duplicate class names. Relocate bundled libraries to private packages. AML rejects a JAR manifest with `Class-Path`. Use locally installed game archives only as compile-time inputs when necessary. Do not redistribute proprietary classes, assets or decompiled sources.
+AML checks magic, major version, constant pool framing, target name and outer field, method and attribute lengths. It skips attribute contents, including code. It cannot verify instructions, stack maps, linkage or semantics. A later JVM rejection cannot roll back to earlier bytes. Test with Java 8 and `-Xverify:all`. For version-sensitive patches check the SHA-256 of the incoming bytes or match expected method descriptors and instructions. Earlier patches can change those bytes. With `strict=true` (default), unknown builds fail explicit `games` constraints. With `strict=false` mismatches warn and the mod decides whether to proceed.
+
+AML appends available A/B archives from the working directory and eligible mod JARs to the system loader. A parent-first Packr child can see parent definitions. The parent cannot look up child-only helpers, and classes with identical names in distinct defining loaders have separate identities. Immediately before dispatcher registration AML checks loaded names across loaders and warns per missed hook. It cannot repair existing definitions and concurrent loads can race the snapshot. Another loader may still define that name later.
+
+### Read the log
+
+Set `level=FINE` in the loader's `AML/aml.properties`, restart and trigger the feature. Open `AML/logs/aml-0.log` and find the latest startup banner. Restore the earlier level afterwards. The descriptor inside a mod JAR has a different purpose.
+
+| Log entry | Meaning and next check |
+| --- | --- |
+| `Loaded patch` | Initialization succeeded. The target may still be unloaded. |
+| `patch registered demo/Target` | FINE confirms the hook was committed. Check spelling and trigger the feature. |
+| `patch missed demo/Target already loaded` | A definition existed before dispatch. Remove early class references, including those in other initializers, and restart. |
+| `demo/Target loader=… source=…` | FINE identifies the defining loader and source on a natural load. Compare archives and loader identities within one process. A missing source can be legitimate. |
+| `observe declined demo/Target` | The hook returned null. This is expected for an observer. For a guarded patch, inspect the mod’s warning immediately above it. |
+| `patch transformed demo/Target` | AML accepted the returned class. Verify behavior in the application as well. |
+| `patch failed on demo/Target` | Read the exception. The next hook gets the previous accepted result. |
+
+**Worked conflict.** The Module Grid regression fixture changes just the source filename in `EditMode$1`. The class still verifies, but the fingerprint changes. Module Grid logs the expected and received hashes and declines that target. The earlier edit survives and `EditInfoPanel` still transforms. If two patches require the original bytes, changing their order alone cannot make both succeed.
+
+### Library choices
+
+A mod can bundle Java 8 compatible ASM or another library. AML needs neither. Bundling simplifies installation and lets you choose versions at the cost of larger downloads. Avoid duplicate class names. Relocate bundled libraries to private packages. AML rejects a JAR manifest with `Class-Path`. Use locally installed game archives only as compile-time inputs when necessary. Do not redistribute proprietary classes, assets or decompiled sources.
+
+Alternatively install a shared library as a regular mod JAR with its classes and a no-op entrypoint. This saves duplication but requires coordinated updates.
+
+```properties
+id=atlaslib
+name=Atlas Library
+version=1.0.0
+api=0.1
+entrypoint=org.example.atlas.Library
+```
+
+```java
+package org.example.atlas;
+public final class Library implements aml.api.AirshipsMod {
+    public void initialize(aml.api.ModContext context) {}
+}
+```
+
+Compile consumers against that JAR and add `requires=atlaslib` to each consumer descriptor. The library initializes first and its public classes are visible through the system loader. Missing, disabled or failed libraries block dependents. An appended JAR stays searchable even after initialization failure. AML checks entrypoint origin but does no general duplicate class scan. The first matching definition normally wins, which can cause linkage errors. Use distinct package names and IDs for incompatible major versions. A bare library JAR without AML metadata cannot serve as a required mod.
 
 ## 5. Understand order and failures
 

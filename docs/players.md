@@ -79,7 +79,7 @@ level=INFO
 
 - `enabled=false` bypasses initialization while leaving the agent attached.
 - `strict=true` skips mods whose specified game versions don't match. Disabling strict checks can run incompatible code. It won't fix API mismatches.
-- `level=FINE` enables extra logging. Restore `INFO` after troubleshooting.
+- `level=FINE` logs hook registrations and the defining loader and code source when targets load. Restart and open the affected feature. Check `logs/aml-0.log` for `transformed`, `declined`, `failed on` or `missed`. A decline can be intentional. [Read the diagnostic guide](developers.md#read-the-log) and restore `INFO` afterwards.
 - `mod.hello=false` suppresses the ID `hello` even when its JAR is checked. Remove that line or set it to true to allow the mod.
 
 ## Manual installation for experienced users

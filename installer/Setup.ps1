@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 . "$PSScriptRoot\steam.ps1"
 . "$PSScriptRoot\Wizard.ps1"
 $product='Airships Mod Loader'
-$release='0.1.6'
+$release='0.1.7'
 function Get-SetupPlan {
     $root="$gamePath\AML"
     $state="$root\installation.txt"

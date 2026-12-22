@@ -14,5 +14,6 @@ jobs:
           python-version: '3.13'
       - run: python build.py
       - run: python tests/check.py
+      - run: python examples/run.py
       - shell: powershell
         run: ./tests/installer.ps1

@@ -81,7 +81,7 @@ AirshipsModLoader/
 │   ├── GameManager.cmd          Installed command template
 │   ├── AML.ps1                  Shared CLI and installation logic
 │   └── steam.ps1                Game locator
-├── examples/                    Hello.java and aml.properties
+├── examples/                    Hello, observer, shared library, guarded patch and runner
 ├── tests/                       JVM, installer and manager fixtures
 ├── docs/                        Guides, screenshots and design records
 ├── .github/workflows/test.yml   Windows checks
@@ -92,7 +92,7 @@ AirshipsModLoader/
 
 | Artifact under `out/` | Consumer |
 | --- | --- |
-| `AML-0.1.6-windows.zip` | Players. Extract fully and run AML.cmd. Includes manager, loader, installer scripts, documentation, examples and license. |
+| `AML-0.1.7-windows.zip` | Players. Extract fully and run AML.cmd. Includes manager, loader, installer scripts, documentation, examples and license. |
 | `aml-api.jar` | Developers. Compile-time dependency distributed separately. |
 | `aml-loader.jar` | Startup agent with API and loader implementation. |
 | `aml-manager.jar` | Optional manager with the metadata and ordering code needed for offline preview. |

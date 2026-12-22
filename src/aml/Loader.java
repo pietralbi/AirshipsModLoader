@@ -43,7 +43,7 @@ public final class Loader {
         log.addHandler(handler);
         log.setUseParentHandlers(false);
         log.setLevel(Level.parse(config.getProperty("level","INFO")));
-        log.info("AML 0.1.6 startup");
+        log.info("AML 0.1.7 startup");
         try {
             Plan plan=new Plan(home,config);
             plan.scan();
@@ -102,7 +102,17 @@ public final class Loader {
                 log.log(Level.SEVERE,"Failed "+next.id,failure);
             }
         }
-        if (!hooks.isEmpty()) inst.addTransformer(new Dispatcher());
+        if (hooks.isEmpty()) return;
+        // Snapshot immediately before registration. Concurrent definitions can race this check.
+        try {
+            for (Class<?> loaded:inst.getAllLoadedClasses()) {
+                String name=loaded.getName().replace('.','/');
+                List<Hook> list=hooks.get(name);
+                if (list!=null) for (Hook hook:list)
+                    log.warning(hook.id+" missed "+name+" already loaded before dispatcher registration");
+            }
+        } catch (RuntimeException e) { log.warning("Cannot check loaded targets: "+e); }
+        inst.addTransformer(new Dispatcher());
     }
 
     private static final class Hook {
@@ -142,13 +152,18 @@ public final class Loader {
         public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] input) {
             List<Hook> list=hooks.get(name);
             if (list==null) return null;
+            if (log.isLoggable(Level.FINE)) try {
+                CodeSource source=domain==null ? null : domain.getCodeSource();
+                String defining=loader==null ? "bootstrap" :
+                    loader.getClass().getName()+"@"+Integer.toHexString(System.identityHashCode(loader));
+                log.fine(name+" loader="+defining+" source="+(source==null ? null : source.getLocation()));
+            } catch (RuntimeException e) { log.fine("Cannot describe "+name+": "+e); }
             byte[] bytes=input;
             for (Hook hook:list) try {
                 byte[] result=hook.fn.transform(loader,name,type,domain,bytes.clone());
-                if (result==null) { log.fine(hook.id+" declined "+name); continue; }
-                if (result.length<10 || java.nio.ByteBuffer.wrap(result).getInt()!=0xcafebabe)
-                    throw new ClassFormatError("invalid header");
-                bytes=result;
+                if (result==null) { log.info(hook.id+" declined "+name); continue; }
+                ClassFile.check(result,name);
+                bytes=result.clone();
                 log.info(hook.id+" transformed "+name);
             } catch (Throwable t) { log.log(Level.SEVERE,hook.id+" failed on "+name,t); }
             return bytes==input ? null : bytes;

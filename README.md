@@ -2,7 +2,11 @@
 
 # Airships Mod Loader
 
-Install and manage Java mods for **Airships: Conquer the Skies**. Use **Launch game** in the manager to start Airships through Steam. AML checks for an existing game or pending launch first. You can close the manager before playing.
+Java 8 mod loader and manager for Airships: Conquer the Skies. Launch through Steam, order mods by dependency and diagnose class transformations without modifying game archives.
+
+**AML 0.1.7** keeps the last accepted class bytes when a mod declines, throws or returns an obviously malformed class. It warns about targets loaded too early and can log where each target came from. [Read the live Steam results](docs/testing.md).
+
+Use **Launch game** in the manager to start Airships through Steam. AML checks for an existing game or pending launch first. You can close the manager before playing.
 
 **Already installed?** In Steam, open Airships → **Manage → Browse local files**. Double-click **`AML.cmd`** beside `Airships.exe` to manage mods.
 
@@ -14,9 +18,9 @@ Install and manage Java mods for **Airships: Conquer the Skies**. Use **Launch g
 
 ## First installation
 
-AML 0.1.6 is an experimental Windows build for Airships 1.2.15.3 on Steam. It uses the game's bundled Java 8. Players don't need a JDK or Python.
+AML 0.1.7 is an experimental Windows build for Airships 1.2.15.3 on Steam. It uses the game's bundled Java 8. Players don't need a JDK or Python.
 
-1. Close Airships and extract [AML-0.1.6-windows.zip](https://github.com/pietralbi/AirshipsModLoader/releases/latest).
+1. Close Airships and extract [AML-0.1.7-windows.zip](https://github.com/pietralbi/AirshipsModLoader/releases/latest).
 2. Run **AML.cmd** from the extracted folder. Choose **Install**, **Update** or **Repair / Enable** as offered. Existing mods and settings are kept.
 3. Choose **Finish** or **Open Mod Manager**. To add [Module Grid](https://github.com/pietralbi/airships-module-grid/releases/latest), run its separate setup after AML.
 4. Launch through Steam. Open **AML.cmd** beside Airships.exe for management and **Tools → Last launch**.
@@ -79,7 +83,9 @@ To remove the loader, use **Uninstall AML** before deleting files or moving the 
 
 ## Create a mod
 
-**Loader release 0.1.6 · Public API 0.1 · Java 8 bytecode**
+**Loader release 0.1.7 · Public API 0.1 · Java 8 bytecode**
+
+Run the [Java 8 examples](examples/README.md) to trace an observer and a guarded patch, then see what happens when the target changes or a required library is missing. No game files are needed.
 
 Start with [Hello.java](examples/Hello.java) and its [descriptor](examples/aml.properties). This example writes a greeting to the AML log without changing gameplay.
 

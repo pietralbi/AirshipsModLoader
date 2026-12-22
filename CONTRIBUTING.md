@@ -7,7 +7,9 @@ Use Windows PowerShell, Python 3.13 and a JDK 21 installation. Set `JAVA_HOME` t
 ```powershell
 python build.py
 python tests/check.py
+python examples/run.py
 .\tests\installer.ps1
+.\tests\launch.ps1
 ```
 
 The build uses standard JDK and Python tools without downloading dependencies. It compiles Java 8 bytecode and writes [release artifacts](docs/files.md) under `out/`. The example compiles against the API artifact alone. A game installation is unnecessary for these tests.
